@@ -4,7 +4,10 @@
  * requests: sales and data always go to the server, or to the outbox inside
  * the app when offline.
  */
-const VERSION = 'ms360-v4.0.1';
+const APP = 'ms360';                 // brand prefix (SmartStore build: 'ss360')
+const LEGACY = ['ms360-v4.0', 'ms360-v4.0.1'];   // this app's cache names from before they included the site path
+// The cache name includes this copy's path, so two apps on one GitHub Pages site never delete each other's files
+const VERSION = APP + '-v4.1:' + self.registration.scope;
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png?v=4', './icon-512.png?v=4', './apple-touch-icon.png?v=4'];
 const CDN = [
   ['https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', 'no-cors'],
@@ -27,8 +30,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    // Remove older copies, including those saved under the app's previous name (SmartStore 360)
-    await Promise.all(keys.filter(k => (k.startsWith('ss360-') || k.startsWith('ms360-')) && k !== VERSION).map(k => caches.delete(k)));
+    // Remove this app's older copies only (same brand AND same site path, or its legacy names)
+    const mine = k => LEGACY.indexOf(k) >= 0 || (k.startsWith(APP + '-') && k.endsWith(':' + self.registration.scope));
+    await Promise.all(keys.filter(k => mine(k) && k !== VERSION).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
