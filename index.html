@@ -52,6 +52,7 @@ body.no-scroll{overflow:hidden}
 .hidden{display:none!important}
 .role-staff .mgr{display:none!important}
 body:not(.role-staff) .staff-only{display:none!important}
+.no-dash-exp .dash-exp{display:none!important}
 @media(max-width:699px){.role-staff .metrics .m-red{grid-column:1/-1}}
 h2{font-size:1.15rem}h3{font-size:1rem;font-weight:600}h4{font-size:.92rem;font-weight:600}
 .muted{color:var(--muted)}.small{font-size:.82rem}.bold{font-weight:700}.big{font-size:1.2rem}
@@ -383,6 +384,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
 .stale-bar{margin:0 0 .8rem;padding:.55rem .8rem;border-radius:10px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.45);color:#bfdbfe;font-size:.82rem}
 .batch-row{flex-wrap:wrap}
 .batch-row .s{white-space:normal}
+#templateModal .li .s{white-space:normal}
 .batch-row .exp-edit{display:flex;gap:.4rem;align-items:center;width:100%;margin-top:.15rem}
 .batch-row .exp-edit input{flex:1;min-width:0}
 @media(max-width:700px){
@@ -503,7 +505,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
 
   <footer class="login-foot">
     <div class="foot-lines">
-      <!-- <span class="foot-bold">MediStore 360 &nbsp;•&nbsp; v4.0 &nbsp;•&nbsp; Nov 2026</span> -->
+      <!-- <span class="foot-bold">MediStore 360 &nbsp;•&nbsp; v4.1 &nbsp;•&nbsp; Nov 2026</span> -->
       <span>© <span id="yr"></span> MediStore 360</span>
     </div>
   </footer>
@@ -542,8 +544,8 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
         <div class="metric m-red"><div class="lbl">Out of Stock</div><div class="val" id="outOfStockCount">—</div><div class="sub">urgent</div></div>
         <div class="metric m-purple m-span mgr"><div class="lbl">Net Profit (month)</div><div class="val" id="netProfit">—</div><div class="sub" id="profitMargin"></div></div>
       </div>
-      <div class="sec-h"><h3>Expiry</h3><span class="small muted" id="dashExpNote"></span></div>
-      <div class="exp-stats" id="dashExpStats"></div>
+      <div class="sec-h dash-exp"><h3>Expiry</h3><span class="small muted" id="dashExpNote"></span></div>
+      <div class="exp-stats dash-exp" id="dashExpStats"></div>
       <div class="quick">
         <button class="btn" data-go="sales"><i class="fas fa-cart-plus"></i>New Sale</button>
         <button class="btn mgr" data-go="inventory"><i class="fas fa-boxes-stacked"></i>Inventory</button>
@@ -552,7 +554,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
         <button class="btn" id="refreshDashboard"><i class="fas fa-rotate"></i>Refresh</button>
       </div>
       <div class="grid-2">
-        <div class="card"><h3>Expiry Alerts <span class="muted small">· tap to see batches</span></h3><div id="dashExpiring" class="list"></div></div>
+        <div class="card dash-exp"><h3>Expiry Alerts <span class="muted small">· tap to see batches</span></h3><div id="dashExpiring" class="list"></div></div>
         <div class="card"><h3>Stock Alerts</h3><div id="stockAlerts" class="list"></div></div>
         <div class="card mgr"><h3>Today's Sales <span class="muted small">· tap for receipt</span></h3><div id="recentSales" class="list"></div></div>
         <div class="card mgr">
@@ -624,6 +626,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
           <button id="addInventoryButton" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i>Add / Receive</button>
           <button id="updateInventoryButton" class="btn btn-info btn-sm"><i class="fa-solid fa-pen"></i>Update</button>
           <button id="deleteInventoryButton" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i>Delete</button>
+          <button id="templateButton" class="btn btn-ghost btn-sm"><i class="fa-solid fa-file-arrow-down"></i>Template</button>
           <button id="bulkUploadButton" class="btn btn-warn btn-sm"><i class="fa-solid fa-file-csv"></i>Bulk upload</button>
           <button id="exportInventoryButton" class="btn btn-ghost btn-sm"><i class="fa-solid fa-download"></i>Export</button>
         </div>
@@ -780,7 +783,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
     <label class="field"><span>Selling price (GHC)</span><input id="editPrice" type="number" inputmode="decimal" step="0.01" min="0.01"></label>
     <p id="editCostHint" class="small span-2 err hidden" style="margin-top:-.35rem"></p>
     <label class="field"><span>Reorder level</span><input id="editReorderLevel" type="number" inputmode="numeric" min="0" step="1"></label>
-    <label class="field"><span>Purchase date</span><input id="editPurchaseDate" type="date"></label>
+    <label class="field"><span>Date received (for added stock)</span><input id="editPurchaseDate" type="date"></label>
     <label class="field span-2"><span>Expiry date of added stock (optional)</span><input id="editExpiryDate" type="date"></label>
     <label class="field span-2"><span id="editReasonLabel">Reason (required when removing stock)</span><input id="editReason" maxlength="150" placeholder="e.g. Damaged, expired, new delivery"></label>
     <div class="modal-foot span-2"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-primary">Update</button></div>
@@ -796,13 +799,34 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
 
 <div id="bulkModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bulkTitle"><div class="modal-box">
   <div class="modal-head"><h2 id="bulkTitle">Bulk upload (CSV)</h2><button class="icon-btn" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
-  <p class="muted small">Columns: <b>Name, Stock, Cost, Price, PurchaseDate (YYYY-MM-DD), ReorderLevel, ExpiryDate (YYYY-MM-DD, optional)</b>. First row is a header. Each row becomes its own batch. Price must be more than 0 and not below Cost. Existing items receive the stock as a new batch.</p>
-  <button type="button" id="csvTemplateBtn" class="btn btn-ghost btn-sm mt"><i class="fa-solid fa-file-arrow-down"></i>Download template</button>
+  <p class="muted small">Upload a CSV made from one of the <b>templates</b> (Excel: File → Save As → CSV). Columns are matched by their header: <b>Name, Stock, Cost, Price, PurchaseDate, ReorderLevel, ExpiryDate</b>. Each row becomes its own batch; existing items receive the stock as a new batch. Rows with a blank Stock are skipped.</p>
+  <button type="button" id="csvTemplateBtn" class="btn btn-ghost btn-sm mt"><i class="fa-solid fa-file-arrow-down"></i>Get a template</button>
   <form id="bulkUploadForm" class="mt" novalidate>
     <input id="bulkUploadFile" type="file" accept=".csv,text/csv">
     <div id="bulkPreview" class="small muted mt"></div>
     <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-primary" id="bulkSubmit" disabled>Upload</button></div>
   </form>
+</div></div>
+
+<div id="templateModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="templateTitle"><div class="modal-box">
+  <div class="modal-head"><h2 id="templateTitle">Inventory templates</h2><button class="icon-btn" data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+  <p class="muted small">Download a template, fill it in with Excel or Google Sheets, save it as CSV, then use <b>Bulk upload</b>.</p>
+  <div class="list mt">
+    <button type="button" class="li" id="tplBlank"><div class="main"><div class="t">New products</div><div class="s">Empty template with example rows — for adding products the shop doesn't have yet.</div></div><i class="fa-solid fa-download muted"></i></button>
+    <button type="button" class="li" id="tplRestock"><div class="main"><div class="t">Restock (your current items)</div><div class="s">Every item already listed, with its price and reorder level filled in. Just enter the quantity received and the expiry date.</div></div><i class="fa-solid fa-download muted"></i></button>
+  </div>
+  <div class="tbl-wrap mt"><table class="tbl small">
+    <thead><tr><th>Column</th><th>What to enter</th></tr></thead>
+    <tbody>
+      <tr><td><b>Name</b></td><td>Product name. An existing name adds stock to that item.</td></tr>
+      <tr><td><b>Stock</b></td><td>Quantity received (whole number). Blank = row skipped.</td></tr>
+      <tr><td><b>Cost</b></td><td>Unit cost. Blank on an existing item = its current average cost.</td></tr>
+      <tr><td><b>Price</b></td><td>Selling price (not below Cost). Required for new items.</td></tr>
+      <tr><td><b>PurchaseDate</b></td><td>Date received, YYYY-MM-DD or 29/11/2026. Blank = today.</td></tr>
+      <tr><td><b>ReorderLevel</b></td><td>Stock level that triggers a "Low Stock" alert.</td></tr>
+      <tr><td><b>ExpiryDate</b></td><td>Optional. Expiry date of this delivery (batch).</td></tr>
+    </tbody></table></div>
+  <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Close</button></div>
 </div></div>
 
 <div id="userModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="userTitle"><div class="modal-box">
@@ -959,8 +983,6 @@ function emptyRow(tbody, cols, text) {
    API layer (token, timeouts, friendly errors)
    ========================================================= */
 const S = { token: null, user: null, perms: {}, today: localYMD(), tab: null, signedInAt: null };
-const TOKEN_KEY = 'ss360_session';
-const CTX_KEY = 'ss360_ctx';   // this tab's session details, for a reload while offline
 /* Session token lives only for this browser tab: closing the tab or the
    browser always requires a password again (it was in localStorage before,
    which let the app reopen signed-in on shared devices). */
@@ -969,7 +991,8 @@ const tabStore = {
   set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* storage blocked */ } },
   del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* ignore */ } }
 };
-store.del(TOKEN_KEY);   // purge tokens remembered by the previous version
+store.del('ss360_session');   // purge tokens remembered by an old version (localStorage)
+tabStore.del('ss360_session'); tabStore.del('ss360_ctx');   // pre-4.1 tab keys (not tied to one app)
 
 /* Inactivity lock (the server enforces the same limit independently). */
 const Idle = {
@@ -990,8 +1013,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) Idle
    • Hosted elsewhere (e.g. GitHub Pages) → calls the same backend over
      HTTPS. Paste your Apps Script web-app URL (ends in /exec) below.
    --------------------------------------------------------- */
-const API_URL = 'https://script.google.com/macros/s/AKfycbw9VNE6fP7gk0p0smvCYarAtfdD9nfwOir6eDKdzBJ4GZGIEJE6OupSJ7jUwdJ031G8/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxUA09oJKPzW7j4WrMw_Hz7eUVMfFWjFjCWiA8olWSLuBme_g9ZMnBFHK284VDptQlT/exec';
 const hasGAS = !!(window.google && google.script && google.script.run);
+/* ---- App brand (the two brand builds of this app differ only here, in the brand strings and in the icons) ---- */
+const BRAND = { name: 'MediStore 360', file: 'medistore',
+  // Template example rows: [name, cost, price, expiry (true = about a year ahead), name 2, cost 2, price 2]
+  example: ['Paracetamol 500mg tablets (box of 100)', 12, 18, true, 'Vitamin C 1000mg (tube of 20)', 25, 35],
+  dashExpiry: true };   // expiry cards + alerts on the dashboards (Inventory always shows them)
+if (!BRAND.dashExpiry) document.body.classList.add('no-dash-exp');
+/* Tab-session keys are tied to THIS app's server, so two apps hosted on the same site (e.g. SmartStore and
+   MediStore on one GitHub Pages account) never pick up each other's sign-in. */
+const APP_NS = (function (s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); })(hasGAS ? 'gas:' + location.pathname : API_URL);
+const TOKEN_KEY = 'ss360_session_' + APP_NS;
+const CTX_KEY = 'ss360_ctx_' + APP_NS;   // this tab's session details, for a reload while offline
 const API_OK = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL);
 
 function friendlyErr(err) {
@@ -1088,7 +1122,7 @@ const call = function (method) {
   const p = api.apply(null, [method, S.token].concat(args));
   if (!READ_CACHE.has(method)) return p;
   const vk = method + ':' + JSON.stringify(args);
-  return p.then(res => { Vault.put(vk, res); return res; }, async e => {
+  return p.then(res => { Vault.put(vk, res); Stale.hide(); return res; }, async e => {
     if (e.code !== 'NETWORK' && e.code !== 'CONFIG') throw e;   // the server answered: never hide a real refusal
     const hit = await Vault.get(vk);
     if (!hit) throw e;
@@ -1700,7 +1734,7 @@ const Dash = {
   /** Managers: sales, profit, stock and expiry. Staff: stock and expiry only (no money figures). */
   async load() {
     $('welcomeMessage').textContent = 'Welcome, ' + S.user.username;
-    if (!$('dashExpiring').childElementCount) $('dashExpiring').appendChild(el('div', { class: 'empty', text: 'Loading…' }));
+    if (BRAND.dashExpiry && !$('dashExpiring').childElementCount) $('dashExpiring').appendChild(el('div', { class: 'empty', text: 'Loading…' }));
     const mgr = isMgr();
     try {
       const d = await call(mgr ? 'getDashboardData' : 'getStaffDashboard');
@@ -1714,16 +1748,18 @@ const Dash = {
     } catch (e) {
       if (e.code === 'AUTH') return;
       toast(e.message, 'error');
-      if (e.code === 'NETWORK') clear($('dashExpiring')).appendChild(el('div', { class: 'empty', text: 'No saved copy on this phone yet. Open this page once with internet.' }));
+      if (e.code === 'NETWORK') toast('No saved copy of the dashboard on this phone yet. Open it once with internet.', 'error');
     }
   },
   common(d, mgr) {
     $('lowStockCount').textContent = num(d.lowStock);
     $('outOfStockCount').textContent = num(d.outOfStock);
     $('lastSyncTime').textContent = new Date(d.syncedAt).toLocaleTimeString() + (d._cachedAt ? ' (saved copy)' : '');
-    ExpUI.cards($('dashExpStats'), d, mgr ? f => { Inv.presetSearch('', f); Nav.show('inventory'); } : null);
-    $('dashExpNote').textContent = d.expiry && d.expiry.expired.units ? num(d.expiry.expired.units) + ' expired units still in stock' : '';
-    ExpUI.list($('dashExpiring'), d);
+    if (BRAND.dashExpiry && d.expiry) {
+      ExpUI.cards($('dashExpStats'), d, mgr ? f => { Inv.presetSearch('', f); Nav.show('inventory'); } : null);
+      $('dashExpNote').textContent = d.expiry.expired.units ? num(d.expiry.expired.units) + ' expired units still in stock' : '';
+      ExpUI.list($('dashExpiring'), d);
+    }
     const al = clear($('stockAlerts'));
     if (!d.alerts.length) al.appendChild(el('div', { class: 'empty ok' }, icon('fas fa-circle-check'), ' All items properly stocked'));
     d.alerts.forEach(a => al.appendChild(el('button', { type: 'button', class: 'li ' + (a.status === 'Out of Stock' ? 'alert-out' : 'alert-low'),
@@ -2025,7 +2061,7 @@ const Inv = {
   },
   openAdd() {
     $('addInventoryForm').reset(); $('addCostHint').classList.add('hidden');
-    $('addPurchaseDate').value = S.today; $('addExpiryDate').value = '';
+    $('addPurchaseDate').value = S.today; $('addPurchaseDate').max = S.today; $('addExpiryDate').value = ''; $('addExpiryDate').min = S.today;
     if (this.selected) { const s = this.selected; $('addName').value = s.name; $('addPrice').value = s.price; $('addReorderLevel').value = s.reorder; if (s.cost != null) $('addCost').value = s.cost; }
     Modal.open('invModal');
   },
@@ -2036,7 +2072,8 @@ const Inv = {
     $('editCost').value = i.cost != null ? Number(i.cost).toFixed(2) : '';
     $('editPrice').value = Number(i.price).toFixed(2);
     $('editReorderLevel').value = i.reorder;
-    $('editPurchaseDate').value = i.date || ''; $('editExpiryDate').value = '';
+    // Date of the stock being ADDED now (defaults to today; the item's previous purchase date is not reused)
+    $('editPurchaseDate').value = S.today; $('editPurchaseDate').max = S.today; $('editExpiryDate').value = ''; $('editExpiryDate').min = S.today;
     $('editReason').value = '';
     editPreview(); editCostCheck();
   },
@@ -2082,6 +2119,7 @@ autocomplete($('editName'), $('editNameAC'), invSource, it => Inv.fillEdit(it.it
 $('addInventoryForm').addEventListener('submit', async e => {
   e.preventDefault();
   const item = { name: $('addName').value.trim(), stock: $('addStock').value, cost: $('addCost').value, price: $('addPrice').value, reorderLevel: $('addReorderLevel').value, purchaseDate: $('addPurchaseDate').value, expiryDate: $('addExpiryDate').value };
+  if (item.purchaseDate && item.purchaseDate > S.today) { toast('Purchase date cannot be in the future', 'error'); $('addPurchaseDate').focus(); return; }
   { const ex = expiryProblem(item.expiryDate, item.purchaseDate); if (ex) { toast(ex, 'error'); $('addExpiryDate').focus(); return; } }
   if (!item.name) { toast('Enter an item name', 'error'); return; }
   if (!(Number(item.stock) >= 1) || !Number.isInteger(Number(item.stock))) { toast('Quantity must be a whole number ≥ 1', 'error'); return; }
@@ -2133,6 +2171,7 @@ function editPreview() {
   const neg = raw !== '' && adj < 0;
   $('editCost').readOnly = neg;                         // cost only matters when adding stock
   $('editExpiryDate').disabled = !(raw !== '' && adj > 0);   // expiry belongs to the new batch being added
+  $('editPurchaseDate').disabled = !(raw !== '' && adj > 0);
   $('editReasonLabel').textContent = neg ? 'Reason (required)' : 'Reason (required when removing stock)';
   p.classList.remove('err', 'ok');
   if (raw === '' || adj === 0) { p.textContent = 'Leave blank to keep the stock as it is.'; p.classList.add('muted'); return; }
@@ -2181,14 +2220,15 @@ $('editInventoryForm').addEventListener('submit', async e => {
 });
 
 /* ---------- CSV helpers ---------- */
-function parseCSV(text) {
+function parseCSV(text, delim) {
+  delim = delim || ',';
   text = text.replace(/^\uFEFF/, '');
   const rows = []; let row = [], f = '', q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
     else if (c === '"') q = true;
-    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === delim) { row.push(f); f = ''; }
     else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
     else f += c;
   }
@@ -2209,29 +2249,147 @@ function downloadCSV(rows, filename) {
   toast('Exported ' + filename);
 }
 
+/* ---------- Inventory CSV templates + bulk upload ----------
+   Columns are matched by their HEADER name (any order; extra columns such as "Current Stock (info)" are ignored).
+   Rows whose Name starts with # are notes. Dates may be YYYY-MM-DD or day-first (29/11/2026, 29-Nov-2026), as
+   Excel often rewrites them. Numbers may carry a currency or thousands separators ("GHC 1,200.50"). */
+const BULK_COLS = {
+  name: ['name', 'item', 'itemname', 'product', 'productname'],
+  stock: ['stock', 'qty', 'quantity', 'quantityreceived', 'qtyreceived', 'received'],
+  cost: ['cost', 'unitcost', 'costprice', 'buyingprice'],
+  price: ['price', 'sellingprice', 'unitprice', 'saleprice'],
+  purchaseDate: ['purchasedate', 'datereceived', 'received date', 'receiveddate', 'date'],
+  reorderLevel: ['reorderlevel', 'reorder', 'minstock', 'minimumstock'],
+  expiryDate: ['expirydate', 'expiry', 'expdate', 'expires', 'bestbefore']
+};
+const BULK_ORDER = ['name', 'stock', 'cost', 'price', 'purchaseDate', 'reorderLevel', 'expiryDate'];
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+/** '' for blank, 'YYYY-MM-DD' for a real date, null for something that is not a date. */
+function normDate(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  let y, m, d, x;
+  if ((x = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/))) { y = +x[1]; m = +x[2]; d = +x[3]; }
+  else if ((x = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2}|\d{4})$/))) { d = +x[1]; m = +x[2]; y = +x[3]; }   // day first (Ghana, UK)
+  else if ((x = s.match(/^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{2}|\d{4})$/))) { d = +x[1]; m = MONTHS[x[2].slice(0, 4).toLowerCase()] || MONTHS[x[2].slice(0, 3).toLowerCase()]; y = +x[3]; }
+  else if ((x = s.match(/^([A-Za-z]{3,9})[\s\-]+(\d{1,2})[\s\-,]+(\d{4})$/))) { m = MONTHS[x[1].slice(0, 4).toLowerCase()] || MONTHS[x[1].slice(0, 3).toLowerCase()]; d = +x[2]; y = +x[3]; }
+  else return null;
+  if (y < 100) y += 2000;
+  if (!m || m > 12 || !d) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return dt.toISOString().slice(0, 10);
+}
+/**
+ * Number from a cell, tolerating "GHC 1,200.50", "24 pcs" and, in semicolon files (comma-decimal locales), "12,50".
+ * '' when blank, NaN when not a number.
+ */
+function normNum(v, decimalComma) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  let t = s.replace(/[^\d.,\-]/g, '');
+  if (!/\d/.test(t)) return NaN;
+  const dot = t.lastIndexOf('.'), com = t.lastIndexOf(',');
+  if (dot >= 0 && com >= 0) t = dot > com ? t.replace(/,/g, '') : t.replace(/\./g, '').replace(',', '.');   // the last mark is the decimal one
+  else if (com >= 0) t = (!decimalComma && /^-?\d{1,3}(,\d{3})+$/.test(t)) ? t.replace(/,/g, '') : t.replace(/,(?=.*,)/g, '').replace(',', '.');
+  else if (dot >= 0 && decimalComma && /^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');            // "1.200" = twelve hundred
+  return Number(t);
+}
+/** Picks the delimiter Excel used: comma, or semicolon in locales where the comma is the decimal mark. */
+function sniffDelimiter(text) {
+  const first = (text.split(/\r?\n/).find(l => l.trim()) || '');
+  return (first.split(';').length > first.split(',').length) ? ';' : ',';
+}
+
+const Templates = {
+  /** New products: headers, a notes line and example rows. */
+  blank() {
+    const ex = BRAND.example.slice();
+    if (ex[3] === true) ex[3] = new Date(Date.UTC(+S.today.slice(0, 4) + 1, +S.today.slice(5, 7) - 1, 28)).toISOString().slice(0, 10);   // about a year ahead
+    downloadCSV([BULK_HEADERS,
+      ['# Fill one row per product or delivery, then use Inventory > Bulk upload. Dates: YYYY-MM-DD (day-first like 29/11/2026 also works). Rows starting with # are ignored. Delete the example rows.', '', '', '', '', '', ''],
+      [ex[0], 24, ex[1], ex[2], S.today, 5, ex[3]],
+      [ex[4], 10, ex[5], ex[6], S.today, 2, '']], BRAND.file + '_new_products_template.csv');
+  },
+  /** Restock / stock-take: every current item, with only the quantity (and expiry) left to fill in. */
+  async restock() {
+    let src = Inv.items;
+    if (Inv.mode === 'server' || !src.length) {
+      try { toast('Preparing template…'); src = (await call('exportInventoryCSV')).rows.map(r => Inv.toObj(r)); }
+      catch (e) { toast(e.message, 'error'); return; }
+    }
+    if (!src.length) { toast('There are no items yet — use the new products template'); return; }
+    const rows = src.slice().sort((a, b) => a.lname < b.lname ? -1 : 1)
+      .map(i => [i.name, '', '', i.price, '', i.reorder, '', i.stock, i.expiry || '']);
+    downloadCSV([BULK_HEADERS.concat(['Current Stock (info)', 'Next Expiry (info)']),
+      ['# Enter the quantity RECEIVED in Stock (leave blank to skip the item). Blank Cost = same as the current average cost; blank Price/ReorderLevel = keep current. Blank PurchaseDate = today. The (info) columns are not uploaded.', '', '', '', '', '', '', '', '']]
+      .concat(rows), BRAND.file + '_restock_template_' + S.today + '.csv');
+  }
+};
+const BULK_HEADERS = ['Name', 'Stock', 'Cost', 'Price', 'PurchaseDate', 'ReorderLevel', 'ExpiryDate'];
+
 const Bulk = { items: [] };
 $('bulkUploadButton').addEventListener('click', () => { $('bulkUploadForm').reset(); $('bulkPreview').textContent = ''; $('bulkSubmit').disabled = true; Bulk.items = []; Modal.open('bulkModal'); });
-$('csvTemplateBtn').addEventListener('click', () => downloadCSV([['Name', 'Stock', 'Cost', 'Price', 'PurchaseDate', 'ReorderLevel', 'ExpiryDate'], ['Example Soap 250g', 24, 6.5, 9, S.today, 5, '']], 'inventory_template.csv'));
+$('csvTemplateBtn').addEventListener('click', () => Modal.open('templateModal'));
+$('templateButton').addEventListener('click', () => Modal.open('templateModal'));
+$('tplBlank').addEventListener('click', () => Templates.blank());
+$('tplRestock').addEventListener('click', e => busy(e.currentTarget, 'Preparing…', () => Templates.restock()));
 $('bulkUploadFile').addEventListener('change', () => {
   const file = $('bulkUploadFile').files[0];
   Bulk.items = []; $('bulkSubmit').disabled = true;
   if (!file) return;
-  if (file.size > 2 * 1024 * 1024) { $('bulkPreview').textContent = 'File is larger than 2 MB — split it into smaller files.'; return; }
+  if (file.size > 3 * 1024 * 1024) { $('bulkPreview').textContent = 'File is larger than 3 MB — split it into smaller files.'; return; }
   const reader = new FileReader();
   reader.onload = ev => {
-    const rows = parseCSV(String(ev.target.result)).slice(1);
-    const bad = [];
-    Bulk.items = rows.map((r, n) => {
-      const it = { name: (r[0] || '').trim(), stock: Number(r[1]), cost: Number(r[2] || 0), price: Number(r[3] || 0), purchaseDate: (r[4] || '').trim(), reorderLevel: Number(r[5] || 0), expiryDate: (r[6] || '').trim() };
-      if (!it.name || !Number.isInteger(it.stock) || it.stock < 1 || isNaN(it.cost) || it.cost < 0 || !(it.price > 0) || r2(it.cost) > r2(it.price) || !Number.isInteger(it.reorderLevel) || it.reorderLevel < 0
-        || expiryProblem(it.expiryDate, /^\d{4}-\d{2}-\d{2}$/.test(it.purchaseDate) ? it.purchaseDate : S.today)) { bad.push(n + 2); return null; }
-      return it;
-    }).filter(Boolean);
-    $('bulkPreview').textContent = Bulk.items.length + ' valid row(s) ready' + (bad.length ? ' · ' + bad.length + ' invalid (rows ' + bad.slice(0, 8).join(', ') + (bad.length > 8 ? '…' : '') + ')' : '');
+    const text = String(ev.target.result), delim = sniffDelimiter(text), dc = delim === ';';
+    const all = parseCSV(text, delim);
+    if (!all.length) { $('bulkPreview').textContent = 'The file is empty.'; return; }
+    // Map columns by header name; fall back to the standard order if the first row isn't a header
+    const norm = h => String(h || '').toLowerCase().replace(/[^a-z]/g, '');
+    const head = all[0].map(norm), col = {};
+    BULK_ORDER.forEach(k => { const i = head.findIndex(h => BULK_COLS[k].some(a => a.replace(/[^a-z]/g, '') === h)); if (i >= 0) col[k] = i; });
+    const hasHeader = col.name != null && col.stock != null;
+    if (!hasHeader) BULK_ORDER.forEach((k, i) => { col[k] = i; });
+    const cell = (r, k) => col[k] == null ? '' : String(r[col[k]] == null ? '' : r[col[k]]).trim();
+    const bad = [], skipped = [];
+    const today = S.today;
+    Bulk.items = [];
+    (hasHeader ? all.slice(1) : all).forEach((r, n) => {
+      const line = n + (hasHeader ? 2 : 1);
+      let name = cell(r, 'name').replace(/^'(?=[=+\-@])/, '');   // our own exports guard formulas with a leading '
+      if (!name || name.charAt(0) === '#') return;   // blank or note row
+      const stockRaw = cell(r, 'stock');
+      if (stockRaw === '' || normNum(stockRaw, dc) === 0) { skipped.push(line); return; }   // restock rows left empty
+      const it = { line: line, name: name, stock: normNum(stockRaw, dc), cost: normNum(cell(r, 'cost'), dc), price: normNum(cell(r, 'price'), dc),
+        reorderLevel: normNum(cell(r, 'reorderLevel'), dc), purchaseDate: normDate(cell(r, 'purchaseDate')), expiryDate: normDate(cell(r, 'expiryDate')) };
+      const known = Inv.byName && Inv.byName.has(name.toLowerCase());
+      let why = '';
+      if (name.length > 100) why = 'name too long';
+      else if (!Number.isInteger(it.stock) || it.stock < 1) why = 'Stock must be a whole number of at least 1';
+      else if (it.cost !== '' && (isNaN(it.cost) || it.cost < 0)) why = 'Cost is not a valid amount';
+      else if (it.price === '' && !known && Inv.mode !== 'server') why = 'Price is required for a new item';
+      else if (it.price !== '' && !(it.price > 0)) why = 'Price must be more than 0';
+      else if (it.cost !== '' && it.price !== '' && r2(it.cost) > r2(it.price)) why = 'Cost is higher than Price';
+      else if (it.reorderLevel !== '' && (!Number.isInteger(it.reorderLevel) || it.reorderLevel < 0)) why = 'ReorderLevel must be a whole number';
+      else if (it.purchaseDate === null) why = 'PurchaseDate is not a date';
+      else if (it.purchaseDate && it.purchaseDate > today) why = 'PurchaseDate is in the future';
+      else if (it.expiryDate === null) why = 'ExpiryDate is not a date';
+      else why = expiryProblem(it.expiryDate, it.purchaseDate || today);
+      if (why) { bad.push('line ' + line + ': ' + why); return; }
+      Bulk.items.push(it);
+    });
+    const p = clear($('bulkPreview'));
+    p.appendChild(el('div', { class: Bulk.items.length ? 'bold' : '', text: Bulk.items.length + ' row(s) ready to upload' +
+      (skipped.length ? ' · ' + skipped.length + ' left blank (skipped)' : '') + (bad.length ? ' · ' + bad.length + ' with problems (not uploaded)' : '') }));
+    bad.slice(0, 6).forEach(b => p.appendChild(el('div', { class: 'err', text: b })));
+    if (bad.length > 6) p.appendChild(el('div', { text: '…and ' + (bad.length - 6) + ' more' }));
     $('bulkSubmit').disabled = !Bulk.items.length;
   };
   reader.readAsText(file);
 });
+// The expiry picker never offers a date before the purchase date
+$('addPurchaseDate').addEventListener('change', () => { $('addExpiryDate').min = $('addPurchaseDate').value || S.today; });
+$('editPurchaseDate').addEventListener('change', () => { $('editExpiryDate').min = $('editPurchaseDate').value || S.today; });
 $('bulkUploadForm').addEventListener('submit', async e => {
   e.preventDefault();
   if (!Bulk.items.length) return;
@@ -3502,8 +3660,42 @@ window.addEventListener('resize', debounce(() => { Nav.barHint(); if (S.tab === 
 
 Sales.render();
 Auth.boot();
+/* ---------------------------------------------------------
+   MOVED TO A NEW ADDRESS (only the OLD copy, e.g. GitHub Pages)
+   Put the new address between the quotes ONLY in the old copy, e.g.
+   const MOVED_TO = 'https://medistore360.example.workers.dev/';
+   The Cloudflare build always empties it, so the new copy never loops.
+   Sales saved on this phone stay with this address, so the old copy waits
+   until nothing is left to send (any user), then opens the new address.
+   --------------------------------------------------------- */
+const MOVED_TO = '';
+if (MOVED_TO && !hasGAS) (function () {
+  let dest; try { dest = new URL(MOVED_TO); } catch (e) { return; }
+  if (dest.protocol !== 'https:' || dest.origin === location.origin) return;
+  const bar = document.createElement('div');
+  bar.setAttribute('role', 'status');
+  bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:100000;padding:10px 14px;font:600 14px/1.4 Poppins,system-ui,sans-serif;background:#fbbf24;color:#111;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35)';
+  const txt = document.createElement('span'), a = document.createElement('a');
+  a.href = dest.href; a.textContent = dest.host; a.rel = 'noopener'; a.style.cssText = 'color:#111;font-weight:800;text-decoration:underline';
+  bar.appendChild(txt); document.body.appendChild(bar);
+  const say = (m) => { txt.textContent = m + ' '; txt.appendChild(a); };
+  let moving = false;
+  async function check() {
+    if (moving) return;
+    let n; try { n = ((await DB.qAll()) || []).length; } catch (e) { say(BRAND.name + ' has moved to'); return; }   // can't check: never move blindly
+    if (n > 0) { say(BRAND.name + ' has moved. This phone still has ' + n + ' sale' + (n === 1 ? '' : 's') + '/payment' + (n === 1 ? '' : 's') + ' not yet sent. Stay online and signed in here (the person who made ' + (n === 1 ? 'it' : 'them') + ' may need to sign in), or tap the connection chip to send or fix ' + (n === 1 ? 'it' : 'them') + '. You will be moved automatically. New address:'); return; }
+    if (!navigator.onLine) { say(BRAND.name + ' has moved. Connect to the internet to open the new address:'); return; }
+    moving = true; say(BRAND.name + ' has moved. Opening the new address…');
+    setTimeout(() => location.replace(dest.href), 2500);
+  }
+  check(); setInterval(check, 15000); window.addEventListener('online', check);
+})();
 if (!hasGAS && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(reg => {
+    // Phones keep the app open for days: look for a new version every few hours and when it comes back to the front
+    setInterval(() => reg.update().catch(() => {}), 4 * 3600000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.onLine) reg.update().catch(() => {}); });
+  }).catch(() => {}));
 }
 })();
 </script>
