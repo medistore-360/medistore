@@ -7,8 +7,11 @@
   "assets": { "directory": "./_site" },
   "workers_dev": true,
   "preview_urls": false,
-  "env": {
-    // Example: "kumasi": { "assets": { "directory": "./_site" }, "workers_dev": true, "preview_urls": false }
+    "env": {
+    "lifemeds":  { "assets": { "directory": "./_site" }, "workers_dev": true, "preview_urls": false },
+    "drjames": { "assets": { "directory": "./_site" }, "workers_dev": true, "preview_urls": false },
+    "moses-zawse": { "assets": { "directory": "./_site" }, "workers_dev": true, "preview_urls": false }
+  }
   }
 }
 
