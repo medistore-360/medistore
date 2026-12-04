@@ -7,7 +7,7 @@
 const APP = 'ms360';                 // brand prefix (SmartStore build: 'ss360')
 const LEGACY = ['ms360-v4.0', 'ms360-v4.0.1'];   // this app's cache names from before they included the site path
 // The cache name includes this copy's path, so two apps on one GitHub Pages site never delete each other's files
-const VERSION = APP + '-v4.1:' + self.registration.scope;
+const VERSION = APP + '-v4.2:' + self.registration.scope;
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png?v=4', './icon-512.png?v=4', './apple-touch-icon.png?v=4'];
 const CDN = [
   ['https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', 'no-cors'],
