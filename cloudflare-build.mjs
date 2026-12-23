@@ -42,10 +42,13 @@ let html = readFileSync(join(OUT, 'index.html'), 'utf8');
 const url = (process.env.APPS_SCRIPT_URL || '').trim();
 if (!url) fail('Set the build variable APPS_SCRIPT_URL to this app\'s Apps Script link (ends in /exec): Cloudflare → this Worker → Settings → Build → Variables.');
 if (!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(url)) fail('APPS_SCRIPT_URL does not look like an Apps Script web-app link ending in /exec: ' + url);
-if (!/const API_URL = '[^']*';/.test(html)) fail('index.html has no "const API_URL = \'...\';" line.');
-html = html.replace(/const API_URL = '[^']*';/, `const API_URL = '${url}';`);
-html = html.replace(/^const MOVED_TO = '[^']*';/m, "const MOVED_TO = '';");
-if (/^const MOVED_TO = '[^']+';/m.test(html)) fail('Could not clear MOVED_TO in index.html.');
+// The page may declare it with const, let or var, and with ' or " quotes (index.html uses "let" so a saved address can replace it)
+const API_RE = /\b(const|let|var)\s+API_URL\s*=\s*(['"])[^'"]*\2\s*;/;
+if (!API_RE.test(html)) fail('index.html has no API_URL line (expected e.g. let API_URL = \'https://script.google.com/.../exec\';).');
+html = html.replace(API_RE, (m, kw) => kw + " API_URL = '" + url + "';");
+if (!html.includes("API_URL = '" + url + "';")) fail('Could not put APPS_SCRIPT_URL into index.html.');
+html = html.replace(/^(const|let|var)\s+MOVED_TO\s*=\s*(['"])[^'"]*\2\s*;/m, (m, kw) => kw + " MOVED_TO = '';");
+if (/^(const|let|var)\s+MOVED_TO\s*=\s*(['"])[^'"]+\2\s*;/m.test(html)) fail('Could not clear MOVED_TO in index.html.');
 writeFileSync(join(OUT, 'index.html'), html);
 console.log('✔ Server address set from APPS_SCRIPT_URL');
 
