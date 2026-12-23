@@ -26,7 +26,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
-<title>MediStore 360</title>
+<title>MediStore</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -501,13 +501,13 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
       <button type="submit" id="loginButton" class="login-btn">Sign In</button>
     </form>
 
+
     <p class="login-slogan">Smart Business<br>in Your Pocket!</p>
   </main>
 
   <footer class="login-foot">
     <div class="foot-lines">
-      <!-- <span class="foot-bold">MediStore 360 &nbsp;•&nbsp; v4.2 &nbsp;•&nbsp; Nov 2026</span> -->
-      <span>© <span id="yr"></span> MediStore 360</span>
+      <span>© <span id="yr"></span> <span class="app-name"></span></span>
     </div>
   </footer>
 </div>
@@ -533,7 +533,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
     <!-- Dashboard -->
     <section class="section hidden" data-tab="dashboard">
       <div class="card dash-head">
-        <div><div class="store-name" id="dashStoreName">MediStore 360</div><div id="welcomeMessage" class="small"></div></div>
+        <div><div class="store-name" id="dashStoreName"></div><div id="welcomeMessage" class="small"></div></div>
         <div class="time-info"><div id="currentDateTime" class="small">—</div><div class="small muted">Last sync <span id="lastSyncTime" class="ok">—</span></div></div>
       </div>
       <div id="storageWarn" class="card warn-box mt hidden" role="alert"></div>
@@ -586,7 +586,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
             <div id="itemNameAC" class="ac hidden" role="listbox"></div></label>
           <label class="field"><span>Quantity <em id="availableStock" class="muted">Available: –</em></span>
             <div class="stepper"><button type="button" data-step="-1" aria-label="Decrease">−</button><input id="quantity" type="number" inputmode="numeric" min="1" step="1" value="1" enterkeyhint="done"><button type="button" data-step="1" aria-label="Increase">+</button></div></label>
-          <label class="field"><span>Unit price (GHC)</span><input id="unitPrice" type="number" inputmode="decimal" step="0.01" min="0.01" enterkeyhint="done"></label>
+          <label class="field"><span>Unit price<span class="curtag"> (<span class="cur"></span>)</span></span><input id="unitPrice" type="number" inputmode="decimal" step="0.01" min="0.01" enterkeyhint="done"></label>
           <button type="submit" id="addItemButton" class="btn btn-primary btn-block span-2"><i class="fa-solid fa-plus"></i>Add to cart</button>
         </form>
       </div>
@@ -600,7 +600,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
             <div class="small bold credit-title">Buying on credit — who owes this?</div>
             <div class="form-grid">
               <label class="field"><span>Customer name *</span><input id="custName" maxlength="80" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="e.g. Ama Mensah"></label>
-              <label class="field"><span>Phone number *</span><input id="custPhone" type="tel" inputmode="tel" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="e.g. 0244123456"></label>
+              <label class="field"><span>Phone number *</span><input id="custPhone" type="tel" inputmode="tel" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="e.g. 0XXXXXXXXX"></label>
               <label class="field"><span>Amount paid now (if any)</span><input id="depAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" enterkeyhint="done"></label>
               <div class="field"><span>Paid now with</span><div class="seg" id="depSeg" role="radiogroup"><button type="button" data-dep="Cash" class="active" role="radio" aria-checked="true">Cash</button><button type="button" data-dep="Momo" role="radio" aria-checked="false">Momo</button></div></div>
             </div>
@@ -609,7 +609,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
         </div>
       </div>
       <div class="sale-bar">
-        <div><div class="muted small" id="cartCount">Cart is empty</div><div class="bold big" id="cartTotal">GHC 0.00</div></div>
+        <div><div class="muted small" id="cartCount">Cart is empty</div><div class="bold big" id="cartTotal">0.00</div></div>
         <button id="submitSaleButton" class="btn btn-primary btn-lg" disabled><i class="fa-solid fa-check"></i>Submit</button>
       </div>
     </section>
@@ -667,7 +667,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
         <div class="muted small" id="voidSaleMeta"></div>
         <div id="voidItemsList" class="list"></div>
         <label class="field mt"><span>Reason (optional)</span><textarea id="voidConfirmationReason" rows="2" maxlength="200" placeholder="e.g. Customer returned item"></textarea></label>
-        <div class="row-between mt"><div class="small">Selected <b id="selectedItemsCount">0</b> · <b id="totalVoidAmount" class="err">GHC 0.00</b></div><button id="proceedToVoidButton" class="btn btn-danger" disabled><i class="fa-solid fa-ban"></i>Void selected</button></div>
+        <div class="row-between mt"><div class="small">Selected <b id="selectedItemsCount">0</b> · <b id="totalVoidAmount" class="err">0.00</b></div><button id="proceedToVoidButton" class="btn btn-danger" disabled><i class="fa-solid fa-ban"></i>Void selected</button></div>
       </div>
       <div class="card mt">
         <div class="row-between"><h3>Recent sales</h3><button id="voidRefreshRecent" class="btn btn-ghost btn-sm"><i class="fa-solid fa-rotate"></i>Refresh</button></div>
@@ -726,6 +726,8 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
           <label class="field span-2"><span>Company name *</span><input id="settingCompanyName" maxlength="80" required></label>
           <label class="field"><span>Address / location</span><input id="settingAddress" maxlength="150"></label>
           <label class="field"><span>Phone</span><input id="settingPhone" type="tel" inputmode="tel" maxlength="40"></label>
+          <label class="field"><span>Currency label (shown next to amounts; blank = none)</span><input id="settingCurrency" maxlength="8"></label>
+          <label class="field"><span>Phone country code (digits only; blank = none)</span><input id="settingDialCode" type="tel" inputmode="numeric" maxlength="4"></label>
           <label class="check span-2"><input type="checkbox" id="settingStaffPrice"> Allow staff to change the selling price at checkout</label>
           <p class="muted small span-2" style="margin-top:-.4rem">When off, staff can still sell above the list price but never below it. Staff see the change at their next sign-in; the server enforces it immediately.</p>
           <button type="submit" class="btn btn-primary span-2" id="saveCompanySettingsBtn"><i class="fas fa-save"></i>Save</button>
@@ -762,8 +764,8 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
   <form id="addInventoryForm" class="form-grid" novalidate>
     <label class="field span-2"><span>Item name</span><input id="addName" maxlength="100" required placeholder="New name, or existing to receive stock"></label>
     <label class="field"><span>Quantity received</span><input id="addStock" type="number" inputmode="numeric" min="1" step="1" required></label>
-    <label class="field"><span>Unit cost (GHC)</span><input id="addCost" type="number" inputmode="decimal" step="0.01" min="0" required></label>
-    <label class="field"><span>Selling price (GHC)</span><input id="addPrice" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
+    <label class="field"><span>Unit cost<span class="curtag"> (<span class="cur"></span>)</span></span><input id="addCost" type="number" inputmode="decimal" step="0.01" min="0" required></label>
+    <label class="field"><span>Selling price<span class="curtag"> (<span class="cur"></span>)</span></span><input id="addPrice" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
     <p id="addCostHint" class="small span-2 err hidden" style="margin-top:-.35rem"></p>
     <label class="field"><span>Reorder level</span><input id="addReorderLevel" type="number" inputmode="numeric" min="0" step="1" required></label>
     <label class="field"><span>Purchase date</span><input id="addPurchaseDate" type="date"></label>
@@ -782,7 +784,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
       <div class="stepper"><button type="button" id="editAdjSign" aria-label="Switch between adding and removing">±</button><input id="editAdjust" type="number" step="1" placeholder="e.g. 10 or -3" style="border-radius:0 var(--radius) var(--radius) 0"></div></label>
     <p id="editPreview" class="small span-2 muted" style="margin-top:-.35rem">Leave blank to keep the stock as it is.</p>
     <label class="field"><span>Unit cost (for added stock)</span><input id="editCost" type="number" inputmode="decimal" step="0.01" min="0"></label>
-    <label class="field"><span>Selling price (GHC)</span><input id="editPrice" type="number" inputmode="decimal" step="0.01" min="0.01"></label>
+    <label class="field"><span>Selling price<span class="curtag"> (<span class="cur"></span>)</span></span><input id="editPrice" type="number" inputmode="decimal" step="0.01" min="0.01"></label>
     <p id="editCostHint" class="small span-2 err hidden" style="margin-top:-.35rem"></p>
     <label class="field"><span>Reorder level</span><input id="editReorderLevel" type="number" inputmode="numeric" min="0" step="1"></label>
     <label class="field"><span>Date received (for added stock)</span><input id="editPurchaseDate" type="date"></label>
@@ -846,7 +848,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
   <form id="expenseForm" class="form-grid" novalidate>
     <input id="expenseId" type="hidden">
     <label class="field"><span>Date</span><input id="expenseDate" type="date" required></label>
-    <label class="field"><span>Amount (GHC)</span><input id="expenseAmount" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
+    <label class="field"><span>Amount<span class="curtag"> (<span class="cur"></span>)</span></span><input id="expenseAmount" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
     <label class="field"><span>Category</span><select id="expenseCategory"></select></label>
     <label class="field"><span>…or custom category</span><input id="expenseCustomCategory" maxlength="50" placeholder="Optional"></label>
     <label class="field span-2"><span>Description</span><input id="expenseDescription" maxlength="200" required></label>
@@ -867,7 +869,7 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
   <div class="modal-head"><h2 id="payTitle">Receive payment</h2><button class="icon-btn" data-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="credit-box mb"><div class="bold" id="payCustName"></div><div class="small muted" id="payCustPhone"></div><div class="mt">Owes <b id="payOwed" class="big"></b></div></div>
   <form id="payForm" class="form-grid" novalidate>
-    <label class="field span-2"><span>Amount received (GHC)</span>
+    <label class="field span-2"><span>Amount received<span class="curtag"> (<span class="cur"></span>)</span></span>
       <div style="display:flex;gap:.5rem"><input id="payAmount" type="number" inputmode="decimal" step="0.01" min="0.01" enterkeyhint="done" style="flex:1;min-width:0"><button type="button" id="payFull" class="btn btn-ghost">Full amount</button></div></label>
     <div class="field span-2"><span>Paid with</span><div class="seg" id="payMethodSeg" role="radiogroup"><button type="button" data-rpay="Cash" class="active" role="radio" aria-checked="true">Cash</button><button type="button" data-rpay="Momo" role="radio" aria-checked="false">Momo</button></div></div>
     <label class="field span-2"><span>Note (optional)</span><input id="payNote" maxlength="150" placeholder="e.g. Momo ref 12345678"></label>
@@ -900,11 +902,11 @@ button.xs{cursor:pointer}button.xs:hover{background:rgba(31,41,55,.8)}
     <div class="receipt-body">
       <div class="receipt-meta"><div><b id="rcptTitle">RECEIPT</b><div class="mono" id="rcptId"></div></div><div style="text-align:right"><div id="rcptDate"></div><div id="rcptSoldBy"></div></div></div>
       <table class="r-items"><thead><tr id="rcptHead"><th>Item</th><th style="text-align:center">Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody id="rcptItems"></tbody></table>
-      <div class="r-total"><span id="rcptTotalLabel">TOTAL</span><span id="rcptTotal">GHC 0.00</span></div>
+      <div class="r-total"><span id="rcptTotalLabel">TOTAL</span><span id="rcptTotal">0.00</span></div>
       <span class="r-pay" id="rcptPayment"></span>
       <div class="r-cust hidden" id="rcptCustomer"></div>
       <div class="r-archived hidden" id="rcptArchived">Archived sale</div>
-      <div class="r-foot"><b id="rcptCompanyFooter"></b><div>Thank you for your business!</div><div>Powered by MediStore 360</div></div>
+      <div class="r-foot"><b id="rcptCompanyFooter"></b><div>Thank you for your business!</div><div>Powered by <span class="app-name"></span></div></div>
     </div>
     <div class="receipt-actions">
       <button class="btn b-share" id="rcptShare"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>Share PDF</button>
@@ -949,7 +951,9 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 };
-const money = n => 'GHC ' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let CUR = '';                                      // currency label from Settings; blank = plain amounts
+const cl = t => (CUR ? t + ' (' + CUR + ')' : t);  // column/field label with the currency
+const money = n => (CUR ? CUR + ' ' : '') + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num = n => (Number(n) || 0).toLocaleString('en-US');
 const localYMD = d => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const debounce = (fn, ms) => { let t; return function () { const a = arguments; clearTimeout(t); t = setTimeout(() => fn.apply(null, a), ms); }; };
@@ -1013,9 +1017,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) Idle
    SERVER CONNECTION
    • Opened from the Apps Script web-app link → uses google.script.run.
    • Hosted elsewhere (e.g. GitHub Pages) → calls the same backend over
-     HTTPS. Paste your Apps Script web-app URL (ends in /exec) below.
+     HTTPS. You enter your Apps Script web-app URL (ends in /exec) on the sign-in screen.
    --------------------------------------------------------- */
-const API_URL = 'https://script.google.com/macros/s/AKfycbw9VNE6fP7gk0p0smvCYarAtfdD9nfwOir6eDKdzBJ4GZGIEJE6OupSJ7jUwdJ031G8/exec';
+const API_OK_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+// Hosted outside Apps Script: the server address is entered once on the sign-in screen and kept on this device.
+let API_URL = 'https://script.google.com/macros/s/AKfycbw9VNE6fP7gk0p0smvCYarAtfdD9nfwOir6eDKdzBJ4GZGIEJE6OupSJ7jUwdJ031G8/exec';  // this app's Apps Script web-app link
+try { const saved = (localStorage.getItem('medistore:api') || '').trim(); if (saved) API_URL = saved; } catch (e) { /* storage blocked */ }
 const hasGAS = !!(window.google && google.script && google.script.run);
 /* ---- App brand (the two brand builds of this app differ only here, in the brand strings and in the icons) ---- */
 const BRAND = { name: 'MediStore 360', file: 'medistore',
@@ -1030,7 +1037,7 @@ if (!BRAND.batchColumn) document.body.classList.add('classic-inv');
 const APP_NS = (function (s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); })(hasGAS ? 'gas:' + location.pathname : API_URL);
 const TOKEN_KEY = 'ss360_session_' + APP_NS;
 const CTX_KEY = 'ss360_ctx_' + APP_NS;   // this tab's session details, for a reload while offline
-const API_OK = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL);
+let API_OK = API_OK_RE.test(API_URL);
 
 function friendlyErr(err) {
   const m = (err && err.message) || String(err || '');
@@ -1100,7 +1107,7 @@ function api(method) {
     resolve(res || {});
   };
   if (!hasGAS) {
-    if (!API_OK) return Promise.reject(new Error('This copy of the app is not connected to a server yet. Set API_URL in index.html to your Apps Script web-app link.'));
+    if (!API_OK) return Promise.reject(new Error('This copy of the app is not connected to a server yet. Enter the server address on the sign-in screen.'));
     return new Promise((resolve, reject) => httpCall(method, args, limit).then(r => finish(r, resolve, reject), e => { if (e.code === 'NETWORK') Net.set(false); reject(e); }));
   }
   return new Promise((resolve, reject) => {
@@ -1150,7 +1157,7 @@ const isMgr = () => !!(S.user && S.user.role === 'Manager');
      recorded twice.
    ========================================================= */
 const DB = {
-  name: 'ss360:' + (hasGAS ? 'gas' : API_URL),
+  get name() { return 'ss360:' + (hasGAS ? 'gas' : API_URL); },
   open() {
     if (this.p) return this.p;
     this.p = new Promise((res, rej) => {
@@ -1625,16 +1632,19 @@ const salesSource = makeInvSource(true);
    Branding
    ========================================================= */
 const Brand = {
-  s: { companyName: 'MediStore 360', address: '', phone: '' },
+  s: { companyName: BRAND.name, address: '', phone: '' },
   apply(s) {
     if (!s) return;
     this.s = Object.assign({}, this.s, s);
-    const name = this.s.companyName || 'MediStore 360';
+    const name = this.s.companyName || BRAND.name;
     $('loginCompanyName').textContent = name;
-    $('loginCompanyName').classList.toggle('hidden', name === 'MediStore 360');
+    $('loginCompanyName').classList.toggle('hidden', name === BRAND.name);
     $('headerCompanyName').textContent = name;
     $('dashStoreName').textContent = name;
-    document.title = name === 'MediStore 360' ? name : name + ' — MediStore 360';
+    document.title = name === BRAND.name ? name : name + ' — ' + BRAND.name;
+    CUR = this.s.currency || '';
+    document.querySelectorAll('.cur').forEach(e => { e.textContent = CUR; });
+    document.querySelectorAll('.curtag').forEach(e => e.classList.toggle('hidden', !CUR));
   },
   async load() { try { const r = await call('getCompanySettings'); this.apply(r.settings); } catch (e) { /* non-fatal */ } }
 };
@@ -2119,7 +2129,7 @@ const Inv = {
     }
     if (!src.length) { toast('No inventory to export', 'error'); return; }
     const xp = BRAND.expiry;
-    downloadCSV([['Item Name', 'Stock', 'Batches'].concat(xp ? ['Next Expiry'] : [], ['Avg Cost (GHC)', 'Price (GHC)', 'Last Purchase Date', 'Reorder Level', 'Status'])]
+    downloadCSV([['Item Name', 'Stock', 'Batches'].concat(xp ? ['Next Expiry'] : [], [cl('Avg Cost'), cl('Price'), 'Last Purchase Date', 'Reorder Level', 'Status'])]
       .concat(src.map(i => [i.name, i.stock, i.batches].concat(xp ? [i.expiry] : [], [i.cost, i.price, i.date, i.reorder, i.status]))), 'inventory_' + S.today + '.csv');
   }
 };
@@ -2542,7 +2552,7 @@ const Sales = {
     if (name.length < 2 || !/[A-Za-zÀ-ɏ]/.test(name)) return { error: 'Enter the customer\'s name for a credit sale', field: 'custName' };
     const digits = phone.replace(/\D/g, '');
     if (!phone) return { error: 'Enter the customer\'s phone number for a credit sale', field: 'custPhone' };
-    if (!/^\+?[\d\s().-]{9,24}$/.test(phone) || digits.length < 9 || digits.length > 15) return { error: 'Enter a valid phone number (e.g. 0244123456)', field: 'custPhone' };
+    if (!/^\+?[\d\s().-]{9,24}$/.test(phone) || digits.length < 9 || digits.length > 15) return { error: 'Enter a valid phone number: 9 to 15 digits', field: 'custPhone' };
     return { name: name, phone: phone };
   },
   async submit() {
@@ -2673,7 +2683,7 @@ const Receipt = {
   },
   company(r) {
     const c = Object.assign({}, Brand.s, r.company || {});
-    const name = c.companyName || 'MediStore 360';
+    const name = c.companyName || BRAND.name;
     this.co = { name: name, address: c.address || '', phone: c.phone || '' };
     $('rcptCompany').textContent = name;
     $('rcptAddress').textContent = c.address || ''; $('rcptAddress').classList.toggle('hidden', !c.address);
@@ -2722,7 +2732,7 @@ const Receipt = {
       if (r.paidAtSale > 0) L.push('Paid at sale: ' + money(r.paidAtSale) + ' (' + r.paidAtSaleMethod + ')');
       L.push('Still owed: ' + money(bal));
     }
-    L.push('━━━━━━━━━━━━━━━━━━', 'Thank you for your business!', 'Powered by MediStore 360');
+    L.push('━━━━━━━━━━━━━━━━━━', 'Thank you for your business!', 'Powered by ' + BRAND.name);
     this.text = L.join('\n');
     this.data = { kind: 'sale', r: r }; this.prepare();
   },
@@ -2755,7 +2765,7 @@ const Receipt = {
     p.applied.forEach(a => L.push(a.saleId + ' (' + a.date + '): ' + money(a.amount)));
     L.push('──────────────────', 'AMOUNT PAID: ' + money(p.amount) + ' (' + p.method + ')', 'Still owed: ' + money(p.balanceAfter));
     if (reversed) L.push('*** ' + p.status + ' ***');
-    L.push('━━━━━━━━━━━━━━━━━━', 'Thank you!', 'Powered by MediStore 360');
+    L.push('━━━━━━━━━━━━━━━━━━', 'Thank you!', 'Powered by ' + BRAND.name);
     this.text = L.join('\n');
     this.data = { kind: 'payment', r: p }; this.prepare();
   },
@@ -2773,7 +2783,7 @@ const Receipt = {
   },
   async makeFile() {
     const JsPDF = await loadJsPDF();
-    const blob = buildReceiptPdf(JsPDF, this.data, this.co || { name: Brand.s.companyName || 'MediStore 360' });
+    const blob = buildReceiptPdf(JsPDF, this.data, this.co || { name: Brand.s.companyName || BRAND.name });
     return new File([blob], this.fileName(), { type: 'application/pdf' });
   },
   async sharePdf() {
@@ -2910,12 +2920,12 @@ function buildReceiptPdf(JsPDF, data, co) {
     }
     rule(true);
     text(pay ? 'Thank you!' : 'Thank you for your business!', { size: 8.5, align: 'center' });
-    text('Powered by MediStore 360', { size: 7, align: 'center', color: [120, 120, 120] });
+    text('Powered by ' + BRAND.name, { size: 7, align: 'center', color: [120, 120, 120] });
     return y + 4;
   }
   const height = Math.max(70, Math.ceil(pass(new JsPDF({ unit: 'mm', format: [W, 2000] }), false)));
   const doc = new JsPDF({ unit: 'mm', format: [W, height], compress: true });
-  doc.setProperties({ title: (pay ? 'Payment ' + r.paymentId : 'Receipt ' + r.saleId) + ' - ' + co.name, creator: 'MediStore 360' });
+  doc.setProperties({ title: (pay ? 'Payment ' + r.paymentId : 'Receipt ' + r.saleId) + ' - ' + co.name, creator: BRAND.name });
   pass(doc, true);
   return doc.output('blob');
 }
@@ -3076,10 +3086,10 @@ const Reports = {
     if (!d) { toast('Generate a report first', 'error'); return; }
     if (d.type === 'adjustments') {
       const nm = 'stock_adjustments_' + this.adjView + '_' + d.from + (d.to !== d.from ? '_to_' + d.to : '') + '.csv';
-      downloadCSV([['Date & time', 'Item', 'Change', 'Stock before', 'Stock after', 'Unit cost (GHC)', 'Value at cost (GHC)', 'Cost estimated', 'Type', 'Reason', 'By']]
+      downloadCSV([['Date & time', 'Item', 'Change', 'Stock before', 'Stock after', cl('Unit cost'), cl('Value at cost'), 'Cost estimated', 'Type', 'Reason', 'By']]
         .concat(this.adjLines().map(l => [l.at, l.item, l.change, l.before, l.after, l.unitCost == null ? '' : l.unitCost, l.value, l.est ? 'Yes' : '',
           l.kind === 'deleted' ? 'Item deleted' : l.kind === 'reduction' ? 'Reduction' : 'Addition', l.reason, l.by]))
-        .concat([[], ['Stock written off (GHC)', d.reductions.value], ['Units written off', d.reductions.units], ['Items deleted (GHC)', d.deleted.value], ['Stock added (GHC)', d.additions.value]]), nm);
+        .concat([[], [cl('Stock written off'), d.reductions.value], ['Units written off', d.reductions.units], [cl('Items deleted'), d.deleted.value], [cl('Stock added'), d.additions.value]]), nm);
       return;
     }
     const name = d.type + '_report_' + d.from + (d.to !== d.from ? '_to_' + d.to : '') + '.csv';
@@ -3314,7 +3324,7 @@ const Settings = {
     $('lastLoginTime').textContent = S.signedInAt ? S.signedInAt.toLocaleString() : '—';
     $('companySettingsForm').reset();
     const b = Brand.s;
-    $('settingCompanyName').value = b.companyName || ''; $('settingAddress').value = b.address || ''; $('settingPhone').value = b.phone || '';
+    $('settingCompanyName').value = b.companyName || ''; $('settingAddress').value = b.address || ''; $('settingPhone').value = b.phone || ''; $('settingCurrency').value = b.currency || ''; $('settingDialCode').value = b.phoneCountryCode || '';
     $('settingStaffPrice').checked = b.staffCanEditPrice !== false;
     const sel = $('userSelect');
     if (isMgr()) {
@@ -3327,7 +3337,7 @@ const Settings = {
       this.maint();
     }
     this.pwUi();
-    Brand.load().then(() => { const s = Brand.s; $('settingCompanyName').value = s.companyName || ''; $('settingAddress').value = s.address || ''; $('settingPhone').value = s.phone || ''; $('settingStaffPrice').checked = s.staffCanEditPrice !== false; });
+    Brand.load().then(() => { const s = Brand.s; $('settingCompanyName').value = s.companyName || ''; $('settingAddress').value = s.address || ''; $('settingPhone').value = s.phone || ''; $('settingCurrency').value = s.currency || ''; $('settingDialCode').value = s.phoneCountryCode || ''; $('settingStaffPrice').checked = s.staffCanEditPrice !== false; });
   },
   own() { return !isMgr() || !$('userSelect').value || $('userSelect').value === S.user.username; },
   pwUi() { $('oldPasswordWrap').classList.toggle('hidden', !this.own()); },
@@ -3357,7 +3367,7 @@ const Settings = {
 $('userSelect').addEventListener('change', () => Settings.pwUi());
 $('companySettingsForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const s = { companyName: $('settingCompanyName').value.trim(), address: $('settingAddress').value.trim(), phone: $('settingPhone').value.trim(), staffCanEditPrice: $('settingStaffPrice').checked };
+  const s = { companyName: $('settingCompanyName').value.trim(), address: $('settingAddress').value.trim(), phone: $('settingPhone').value.trim(), currency: $('settingCurrency').value.trim(), phoneCountryCode: $('settingDialCode').value.trim(), staffCanEditPrice: $('settingStaffPrice').checked };
   if (!s.companyName) { toast('Company name is required', 'error'); return; }
   await busy($('saveCompanySettingsBtn'), 'Saving…', async () => {
     try { const r = await call('updateCompanySettings', s); Brand.apply(r.settings); toast(r.message); } catch (err) { toast(err.message, 'error'); }
@@ -3557,7 +3567,9 @@ const Auth = {
   error(msg) { const e = $('loginError'); e.textContent = msg; e.classList.toggle('hidden', !msg); },
   async boot() {
     $('yr').textContent = new Date().getFullYear();
-    if (!hasGAS && !API_OK) { this.error('This copy of the app is not connected to a server yet. Set API_URL in index.html to your Apps Script web-app link (ending in /exec).'); $('loginButton').disabled = true; return; }
+    document.querySelectorAll('.app-name').forEach(e => { e.textContent = BRAND.name; });
+    document.title = BRAND.name;
+    if (!hasGAS && !API_OK) { this.error('This copy of the app is not connected to a server. Ask whoever set it up to add the web-app link.'); $('loginButton').disabled = true; return; }
     api('getPublicBranding').then(r => Brand.apply(r.settings)).catch(() => {});
     Outbox.load();
     const tok = tabStore.get(TOKEN_KEY);   // only a reload of this same tab can resume
